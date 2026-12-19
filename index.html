@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oracle DBA 3D — Cours Interactif (Pr. A. Sadiq)</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Three.js Importmap -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <!-- GSAP & Lucide Icons -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+</head>
+<body class="bg-[#0F172A] text-[#F1F5F9] font-sans antialiased selection:bg-[#38BDF8]/25 selection:text-[#F1F5F9] overflow-x-hidden">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-[#334155] bg-[#0F172A]/95 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-8 h-8 rounded-lg bg-[#1E293B] border border-[#334155] flex items-center justify-center text-[#38BDF8]">
+          <i data-lucide="database" class="w-4 h-4"></i>
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-sm font-semibold tracking-tight text-[#F1F5F9] flex items-center gap-2">
+            Oracle DBA <span class="text-[#38BDF8]">3D</span>
+          </h1>
+          <p class="text-[11px] text-[#94A3B8] hidden sm:block">Pr. Abdelalim SADIQ · Master ISI</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav id="main-nav" class="hidden lg:flex items-center gap-1">
+        <button data-tab="architecture" class="nav-tab active" aria-label="Architecture Oracle 3D">
+          <i data-lucide="box" class="w-4 h-4"></i>
+          <span>Architecture 3D</span>
+        </button>
+        <button data-tab="logical" class="nav-tab" aria-label="Structure Logique">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span>Structure Logique</span>
+        </button>
+        <button data-tab="lifecycle" class="nav-tab" aria-label="Cycle de Vie">
+          <i data-lucide="power" class="w-4 h-4"></i>
+          <span>Cycle de Vie</span>
+        </button>
+        <button data-tab="security" class="nav-tab" aria-label="Sécurité et Profils">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>Sécurité &amp; Profils</span>
+        </button>
+        <button data-tab="dictionary" class="nav-tab" aria-label="Dictionnaire et TP">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>Dictionnaire &amp; TP</span>
+        </button>
+      </nav>
+
+      <!-- Mobile & Tablet Menu Toggle -->
+      <button id="btn-mobile-menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#1E293B] border border-[#334155] text-[#F1F5F9] hover:border-[#38BDF8] transition" aria-label="Ouvrir le menu">
+        <i data-lucide="menu" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Compact Mobile & Tablet Menu -->
+    <div id="mobile-nav" class="hidden lg:hidden border-t border-[#334155] bg-[#172033] px-4 py-2.5 space-y-1">
+      <button data-tab="architecture" class="nav-tab active w-full justify-start">
+        <i data-lucide="box" class="w-4 h-4"></i>
+        <span>Architecture 3D</span>
+      </button>
+      <button data-tab="logical" class="nav-tab w-full justify-start">
+        <i data-lucide="layers" class="w-4 h-4"></i>
+        <span>Structure Logique</span>
+      </button>
+      <button data-tab="lifecycle" class="nav-tab w-full justify-start">
+        <i data-lucide="power" class="w-4 h-4"></i>
+        <span>Cycle de Vie</span>
+      </button>
+      <button data-tab="security" class="nav-tab w-full justify-start">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <span>Sécurité &amp; Profils</span>
+      </button>
+      <button data-tab="dictionary" class="nav-tab w-full justify-start">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+        <span>Dictionnaire &amp; TP</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 sm:py-5">
+
+    <!-- ==================== MODULE 1: ARCHITECTURE 3D ==================== -->
+    <section id="tab-architecture" class="module-section active space-y-4">
+      <!-- Compact Simulation Toolbar -->
+      <div class="saas-panel rounded-lg px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2 max-w-full py-0.5">
+          <span class="text-xs font-medium text-[#94A3B8] mr-1 shrink-0 hidden sm:inline">Simulations SQL :</span>
+          <button id="btn-sim-select" class="sim-btn sim-btn-primary">
+            <i data-lucide="search" class="w-3.5 h-3.5"></i>
+            <span>SELECT (Parse → Bind → Execute → Fetch)</span>
+          </button>
+          <button id="btn-sim-dml" class="sim-btn sim-btn-secondary">
+            <i data-lucide="edit-3" class="w-3.5 h-3.5 text-[#F59E0B]"></i>
+            <span>UPDATE / LMD (Dirty + Undo + Redo + COMMIT)</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3 ml-auto">
+          <div class="hidden xl:flex items-center gap-3 text-[11px] text-[#94A3B8]">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#38BDF8]"></span>Mémoire</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#F59E0B]"></span>Processus</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>Stockage</span>
+          </div>
+          <button id="btn-reset-camera" class="btn-ghost">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Reset Caméra</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3D Viewport + Side Inspector Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- 3D Canvas Container -->
+        <div class="lg:col-span-8 relative saas-panel rounded-lg overflow-hidden h-[420px] sm:h-[520px] lg:h-[630px]">
+          <div id="three-container" class="w-full h-full relative cursor-grab active:cursor-grabbing bg-[#0F172A]"></div>
+
+          <!-- Hover Tooltip -->
+          <div id="hover-tooltip" class="pointer-events-none hidden fixed z-50 px-3 py-2 rounded-lg bg-[#172033] border border-[#334155] shadow-lg text-xs max-w-[240px]">
+            <div id="tooltip-title" class="font-semibold text-[#38BDF8]"></div>
+            <div id="tooltip-sub" class="text-[#94A3B8] mt-0.5 text-[11px] leading-snug"></div>
+          </div>
+
+          <!-- Live Animation Caption Banner -->
+          <div id="sim-caption-bar" class="hidden absolute bottom-3 left-3 right-3 z-20 bg-[#172033]/95 border border-[#334155] rounded-lg p-3 backdrop-blur-sm">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-[#38BDF8] shrink-0"></span>
+                <div class="min-w-0">
+                  <div id="sim-step-title" class="text-[11px] font-semibold text-[#38BDF8] uppercase tracking-wider truncate">Simulation</div>
+                  <div id="sim-step-desc" class="text-xs text-[#F1F5F9] mt-0.5 leading-snug">...</div>
+                </div>
+              </div>
+              <button id="btn-stop-sim" class="btn-ghost h-7 px-2.5 text-[11px] shrink-0">
+                Arrêter
+              </button>
+            </div>
+          </div>
+
+          <!-- Subtle Interaction Hint -->
+          <div class="absolute top-3 left-3 z-10 pointer-events-none hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#172033]/85 border border-[#334155] text-[11px] text-[#94A3B8]">
+            <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-[#38BDF8]"></i>
+            <span>Clic : inspecter · Glisser : pivoter · Molette : zoomer</span>
+          </div>
+        </div>
+
+        <!-- Side Inspector Panel -->
+        <aside id="inspector-panel" class="lg:col-span-4 saas-panel rounded-lg p-5 flex flex-col justify-between lg:h-[630px] overflow-y-auto">
+          <div id="inspector-content" class="space-y-4">
+            <!-- Populated dynamically by main.js -->
+          </div>
+
+          <!-- Quick Process Triggers -->
+          <div class="pt-4 mt-5 border-t border-[#334155]">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8] mb-2.5 flex items-center gap-1.5">
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-[#F59E0B]"></i>
+              <span>Flux des Processus</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button data-process="dbwr" class="quick-proc-btn">DBWn</button>
+              <button data-process="lgwr" class="quick-proc-btn">LGWR</button>
+              <button data-process="ckpt" class="quick-proc-btn">CKPT</button>
+              <button data-process="smon" class="quick-proc-btn">SMON</button>
+              <button data-process="pmon" class="quick-proc-btn">PMON</button>
+              <button data-process="arcn" class="quick-proc-btn">ARCn</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 2: STRUCTURE LOGIQUE ==================== -->
+    <section id="tab-logical" class="module-section hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left: Russian-Doll Interactive Visual -->
+        <div class="lg:col-span-7 saas-panel rounded-lg p-5">
+          <div class="mb-4">
+            <h2 class="text-base font-semibold text-[#F1F5F9] flex items-center gap-2">
+              <i data-lucide="layers" class="w-4 h-4 text-[#38BDF8]"></i>
+              Hiérarchie Logique &amp; Physique
+            </h2>
+            <p class="text-xs text-[#94A3B8] mt-1">Sélectionnez un niveau pour explorer ses règles Oracle.</p>
+          </div>
+
+          <div id="russian-doll-container" class="space-y-2.5">
+            <!-- Rendered by simulators.js -->
+          </div>
+        </div>
+
+        <!-- Right: Level Details & Datafile Mapping -->
+        <div class="lg:col-span-5 space-y-4">
+          <div id="logical-detail-card" class="saas-panel rounded-lg p-5">
+            <!-- Rendered by simulators.js -->
+          </div>
+
+          <div class="saas-panel rounded-lg p-5">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[#94A3B8] flex items-center gap-2 mb-3">
+              <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-[#22C55E]"></i>
+              Correspondance Logique ↔ Physique
+            </h3>
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center justify-between p-2.5 rounded-md bg-[#1E293B] border border-[#334155]">
+                <span class="font-medium text-[#F1F5F9]">Tablespace</span>
+                <span class="text-[#94A3B8] font-mono text-[11px]">1..N</span>
+                <span class="font-medium text-[#22C55E]">Fichiers (.DBF)</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-md bg-[#1E293B] border border-[#334155]">
+                <span class="font-medium text-[#F1F5F9]">Segment</span>
+                <span class="text-[#94A3B8] font-mono text-[11px]">1 Tablespace</span>
+                <span class="font-medium text-[#38BDF8]">N Datafiles</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-md bg-[#1E293B] border border-[#334155]">
+                <span class="font-medium text-[#F1F5F9]">Extent</span>
+                <span class="text-[#94A3B8] font-mono text-[11px]">strict</span>
+                <span class="font-medium text-[#F59E0B]">1 seul Datafile</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-md bg-[#1E293B] border border-[#334155]">
+                <span class="font-medium text-[#F1F5F9]">Bloc Oracle</span>
+                <span class="text-[#94A3B8] font-mono text-[11px]">DB_BLOCK_SIZE</span>
+                <span class="font-medium text-[#94A3B8]">Multiple OS</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 3: CYCLE DE VIE ==================== -->
+    <section id="tab-lifecycle" class="module-section hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Staircase Stepper -->
+        <div class="lg:col-span-7 saas-panel rounded-lg p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-semibold text-[#F1F5F9] flex items-center gap-2">
+                <i data-lucide="trending-up" class="w-4 h-4 text-[#22C55E]"></i>
+                Démarrage d'une Base Oracle (STARTUP)
+              </h2>
+              <p class="text-xs text-[#94A3B8] mt-1">Cliquez sur chaque palier pour voir les composants activés.</p>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn-mode-readonly" class="btn-ghost h-8 text-xs">
+                Mode READ ONLY
+              </button>
+              <button id="btn-mode-restricted" class="btn-ghost h-8 text-xs">
+                Mode RESTRICTED
+              </button>
+            </div>
+          </div>
+
+          <div id="startup-staircase" class="space-y-4">
+            <!-- Rendered by simulators.js -->
+          </div>
+        </div>
+
+        <!-- PFILE vs SPFILE -->
+        <div class="lg:col-span-5 saas-panel rounded-lg p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-base font-semibold text-[#F1F5F9] flex items-center gap-2">
+                <i data-lucide="file-cog" class="w-4 h-4 text-[#F59E0B]"></i>
+                PFILE vs SPFILE
+              </h2>
+              <div class="inline-flex rounded-md bg-[#0F172A] p-0.5 border border-[#334155]">
+                <button data-param-type="pfile" class="param-toggle-btn active">PFILE</button>
+                <button data-param-type="spfile" class="param-toggle-btn">SPFILE</button>
+              </div>
+            </div>
+            <div id="param-file-view" class="space-y-3">
+              <!-- Rendered by simulators.js -->
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3.5 border-t border-[#334155] text-xs text-[#94A3B8] leading-relaxed">
+            <span class="font-semibold text-[#F1F5F9]">Priorité STARTUP :</span>
+            <code class="text-[#38BDF8] font-mono">spfileSID.ora</code> → <code class="font-mono">SPFILE défaut</code> → <code class="font-mono">initSID.ora</code> → <code class="font-mono">PFILE défaut</code>
+          </div>
+        </div>
+
+        <!-- Shutdown Modes Matrix -->
+        <div class="lg:col-span-12 saas-panel rounded-lg p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-semibold text-[#F1F5F9] flex items-center gap-2">
+                <i data-lucide="power-off" class="w-4 h-4 text-[#F59E0B]"></i>
+                Matrice des Modes d'Arrêt (SHUTDOWN)
+              </h2>
+              <p class="text-xs text-[#94A3B8] mt-1">Cliquez sur un mode pour comparer son comportement et voir sa commande SQL.</p>
+            </div>
+            <div id="shutdown-cmd-badge" class="font-mono text-xs px-3 py-1.5 rounded-md bg-[#0F172A] border border-[#334155] text-[#38BDF8]">
+              SHUTDOWN IMMEDIATE;
+            </div>
+          </div>
+          <div id="shutdown-matrix">
+            <!-- Rendered by simulators.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 4: SÉCURITÉ & PROFILS ==================== -->
+    <section id="tab-security" class="module-section hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left: Interactive Security Builder -->
+        <div class="lg:col-span-7 saas-panel rounded-lg p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-semibold text-[#F1F5F9] flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4 text-[#38BDF8]"></i>
+              Constructeur Sécurité : Utilisateur, Rôle, Privilèges &amp; Profil
+            </h2>
+            <p class="text-xs text-[#94A3B8] mt-1">Configurez les paramètres du cours pour générer le script SQL Oracle en temps réel.</p>
+          </div>
+
+          <div id="security-builder" class="space-y-4">
+            <!-- Rendered by simulators.js -->
+          </div>
+        </div>
+
+        <!-- Right: Visual Graph + Live SQL Preview -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="saas-panel rounded-lg p-5">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[#94A3B8] mb-3 flex items-center gap-2">
+              <i data-lucide="git-merge" class="w-3.5 h-3.5 text-[#38BDF8]"></i>
+              Chaîne de Sécurité Oracle
+            </h3>
+            <div id="security-chain-visual" class="space-y-2 text-xs">
+              <!-- Rendered by simulators.js -->
+            </div>
+          </div>
+
+          <div class="saas-panel rounded-lg p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-[#94A3B8] flex items-center gap-2">
+                <i data-lucide="terminal" class="w-3.5 h-3.5 text-[#22C55E]"></i>
+                Aperçu SQL Généré
+              </h3>
+              <button id="btn-copy-sql" class="btn-ghost h-7 px-2.5 text-xs">
+                <i data-lucide="copy" class="w-3.5 h-3.5 text-[#38BDF8]"></i>
+                <span>Copier SQL</span>
+              </button>
+            </div>
+            <pre id="security-sql-preview" class="font-mono text-xs bg-[#0F172A] border border-[#334155] rounded-md p-3.5 text-[#F1F5F9] overflow-x-auto leading-relaxed max-h-[380px] overflow-y-auto"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 5: DICTIONNAIRE & TP ==================== -->
+    <section id="tab-dictionary" class="module-section hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Data Dictionary Explorer -->
+        <div class="lg:col-span-7 saas-panel rounded-lg p-5">
+          <div class="mb-4">
+            <h2 class="text-base font-semibold text-[#F1F5F9] flex items-center gap-2">
+              <i data-lucide="book-open" class="w-4 h-4 text-[#38BDF8]"></i>
+              Dictionnaire de Données Oracle
+            </h2>
+            <p class="text-xs text-[#94A3B8] mt-1">Stocké dans le tablespace <code class="text-[#38BDF8] font-mono">SYSTEM</code>, propriété de <code class="text-[#F59E0B] font-mono">SYS</code>.</p>
+          </div>
+
+          <!-- Search & Prefix Filter -->
+          <div class="flex flex-wrap gap-2 mb-4">
+            <div class="relative flex-1 min-w-[200px]">
+              <i data-lucide="search" class="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="dict-search" type="text" placeholder="Rechercher une vue (ex: DBA_TAB_PRIVS, V$, SESSION...)" class="w-full pl-9 pr-3 py-2 rounded-md bg-[#0F172A] border border-[#334155] text-xs text-[#F1F5F9] placeholder-[#94A3B8] focus:outline-none focus:border-[#38BDF8]" />
+            </div>
+            <div id="dict-filters" class="flex flex-wrap gap-1.5">
+              <button data-prefix="ALL_FILTERS" class="dict-filter-btn active">Toutes</button>
+              <button data-prefix="USER" class="dict-filter-btn">USER_*</button>
+              <button data-prefix="ALL" class="dict-filter-btn">ALL_*</button>
+              <button data-prefix="DBA" class="dict-filter-btn">DBA_*</button>
+              <button data-prefix="ROLE" class="dict-filter-btn">ROLE_*</button>
+              <button data-prefix="SESSION" class="dict-filter-btn">SESSION_*</button>
+              <button data-prefix="V$" class="dict-filter-btn">V$* / SYS</button>
+            </div>
+          </div>
+
+          <div id="dict-list" class="space-y-2 max-h-[540px] overflow-y-auto pr-1">
+            <!-- Rendered by simulators.js -->
+          </div>
+        </div>
+
+        <!-- TP Création BD Checklist -->
+        <div class="lg:col-span-5 saas-panel rounded-lg p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-semibold text-[#F1F5F9] flex items-center gap-2">
+                <i data-lucide="check-square" class="w-4 h-4 text-[#22C55E]"></i>
+                Guide TP : Création &amp; Suppression BD
+              </h2>
+              <p class="text-xs text-[#94A3B8] mt-1">Checklist pas-à-pas (<code class="text-[#22C55E] font-mono">SID = Master</code>).</p>
+            </div>
+            <span id="tp-progress-badge" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-md bg-[#1E293B] text-[#22C55E] border border-[#334155]">
+              0 / 9
+            </span>
+          </div>
+
+          <div id="tp-checklist" class="space-y-2.5 max-h-[560px] overflow-y-auto pr-1">
+            <!-- Rendered by simulators.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-3.5 py-2 rounded-md bg-[#1E293B] border border-[#22C55E]/60 text-[#F1F5F9] text-xs font-medium shadow-lg">
+    Copié dans le presse-papiers !
+  </div>
+
+  <!-- App Entry Point -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
